@@ -12,10 +12,10 @@
   <email>laruence@php.net</email>
   <active>yes</active>
  </lead>
- <date>2026-10-29</date>
- <time>14:25:28</time>
+ <date>2026-11-30</date>
+ <time>11:42:07</time>
  <version>
-  <release>3.0.2</release>
+  <release>3.0.3</release>
   <api>3.0.0</api>
  </version>
  <stability>
@@ -24,7 +24,7 @@
  </stability>
  <license uri="http://www.php.net/license">PHP</license>
  <notes>
-  - Fixed big-endian CRC-32C in the software slicing-by-8 fallback, which made values read as misses on s390x (issue #134)
+  - Fixed Windows file mapping re-initializing shared state on attach, which made the cache not shared between processes (issue #136)
  </notes>
  <contents> 
   <dir name="/"> 
@@ -156,6 +156,22 @@
   <configureoption name="enable-debug" prompt="enable debug instrumentation?" default="no"/>
  </extsrcrelease>
  <changelog>
+  <release>
+   <date>2026-11-30</date>
+   <version>
+    <release>3.0.3</release>
+    <api>3.0.0</api>
+   </version>
+   <stability>
+    <release>stable</release>
+    <api>stable</api>
+   </stability>
+   <license uri="http://www.php.net/license">PHP License</license>
+   <notes>
+    - Fixed Windows file mapping re-initializing shared state on attach, which made the cache not shared between processes (issue #136)
+   </notes>
+  </release>
+
   <release>
    <date>2026-10-29</date>
    <version>
