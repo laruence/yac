@@ -21,12 +21,7 @@ It is built for raw speed: `get()` is essentially a hash lookup in shared memory
 
 ## Benchmarks
 
-PHP caches mostly hold small values — feature flags, booleans, integers,
-and short strings like `"yes"`/`"no"`. A WordPress site caches these
-everywhere: options, plugin toggles, single-value transients. The 6-byte
-benchmark size represents this class: big enough to carry a real token
-(`"false"`, `"cached"`, `"12345"`), yet small enough to pack into Yac's
-pointer word — its fastest storage path.
+A sizable share of PHP cache entries are small values: feature flags, booleans, integers, and short strings like "yes"/"no". WordPress caches several of these, such as options, plugin toggles, and single-value transients. The 6-byte benchmark size represents this class: big enough to carry a real token ("false", "cached", "12345"), yet small enough to pack into Yac's pointer word, its fastest storage path.
 
 16 worker processes sharing one cache, mixed reads/writes at a 100:1
 ratio, 160M shared memory for both Yac and APCu.
