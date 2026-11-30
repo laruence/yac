@@ -123,8 +123,8 @@ typedef char yac_kv_lru_must_hold_two_longs[(sizeof(yac_kv_lru) == sizeof(unsign
 #define YAC_VAL_INLINE_META_BITS \
 	((unsigned)(sizeof(uintptr_t) * 8 - YAC_VAL_PAYLOAD_SHIFT - YAC_VAL_KIND_BITS))
 #define YAC_VAL_INLINE_META_MAX \
-	((YAC_VAL_INLINE_META_BITS >= 32) ? 0xffffffffu : \
-	 ((1u << YAC_VAL_INLINE_META_BITS) - 1))
+	((unsigned)((((uint64_t)1) << \
+	 (YAC_VAL_INLINE_META_BITS < 32 ? YAC_VAL_INLINE_META_BITS : 32)) - 1))
 
 /* the kind peek and find return, and the exposed YAC_KIND_* constants */
 #define YAC_VALUE_MISS            0
