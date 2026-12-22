@@ -223,34 +223,36 @@ static int yac_serialize_encode_packed_values(smart_str *buf, HashTable *ht, int
 	zval *val;
 
 #if PHP_VERSION_ID >= 80200
-	uint32_t i = 0;
-	uint32_t count = ht->nNumUsed;
+	/* a list may still be a hash (e.g. after unset + append): no arPacked then */
+	if (HT_IS_PACKED(ht)) {
+		uint32_t i = 0;
+		uint32_t count = ht->nNumUsed;
 
-	while (i < count) {
-		uint32_t start = i;
+		while (i < count) {
+			uint32_t start = i;
 
-		if (yac_serialize_is_raw_zval(&ht->arPacked[i])) {
-			do {
-				i++;
-			} while (i < count && yac_serialize_is_raw_zval(&ht->arPacked[i]));
-			smart_str_appendc(buf, YAC_SERIALIZE_T_ZVALS);
-			yac_serialize_append_u32(buf, i - start);
-			smart_str_appendl(buf, (char *)&ht->arPacked[start], (i - start) * sizeof(zval));
-			continue;
+			if (yac_serialize_is_raw_zval(&ht->arPacked[i])) {
+				do {
+					i++;
+				} while (i < count && yac_serialize_is_raw_zval(&ht->arPacked[i]));
+				smart_str_appendc(buf, YAC_SERIALIZE_T_ZVALS);
+				yac_serialize_append_u32(buf, i - start);
+				smart_str_appendl(buf, (char *)&ht->arPacked[start], (i - start) * sizeof(zval));
+				continue;
+			}
+			if (!yac_serialize_encode_value(buf, &ht->arPacked[i++], depth + 1)) {
+				return 0;
+			}
 		}
-		if (!yac_serialize_encode_value(buf, &ht->arPacked[i++], depth + 1)) {
-			return 0;
-		}
+		return 1;
 	}
-	return 1;
-#else
+#endif
 	ZEND_HASH_FOREACH_VAL(ht, val) {
 		if (!yac_serialize_encode_value(buf, val, depth + 1)) {
 			return 0;
 		}
 	} ZEND_HASH_FOREACH_END();
 	return 1;
-#endif
 }
 /* }}} */
 
@@ -375,7 +377,7 @@ static int yac_serialize_encode_value(smart_str *buf, zval *zv, int depth) /* {{
 		}
 		case IS_ARRAY:
 			smart_str_appendc(buf, YAC_SERIALIZE_T_ARRAY);
-			if (!yac_serialize_encode_array(buf, Z_ARRVAL_P(zv), depth + 1)) {
+			if (!yac_serialize_encode_array(buf, Z_ARRVAL_P(zv), depth)) {
 				return 0;
 			}
 			break;
@@ -384,7 +386,7 @@ static int yac_serialize_encode_value(smart_str *buf, zval *zv, int depth) /* {{
 				return 0;
 			}
 			smart_str_appendc(buf, YAC_SERIALIZE_T_STDCLASS);
-			if (!yac_serialize_encode_array(buf, yac_serialize_stdclass_properties(zv), depth + 1)) {
+			if (!yac_serialize_encode_array(buf, yac_serialize_stdclass_properties(zv), depth)) {
 				return 0;
 			}
 			break;
